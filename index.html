@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixframe — Web Design by Felix Freeman</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #fafaf9;
+  --bg2: #f4f3f1;
+  --ink: #111110;
+  --ink2: #6b6b68;
+  --ink3: #a8a8a4;
+  --purple: #7B5CF0;
+  --purple-light: #ede9fd;
+  --purple-dark: #5b3fd4;
+  --white: #ffffff;
+  --border: #e8e7e4;
+  --font-display: 'Instrument Serif', serif;
+  --font-ui: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-ui); background: var(--bg); color: var(--ink); overflow-x: hidden; }
+
+/* CURSOR */
+*, a { cursor: none; }
+.cursor { position: fixed; z-index: 9999; pointer-events: none; mix-blend-mode: multiply; }
+.cursor-dot { width: 8px; height: 8px; background: var(--purple); border-radius: 50%; position: fixed; transform: translate(-50%, -50%); transition: transform 0.1s; }
+.cursor-ring { width: 36px; height: 36px; border: 1.5px solid var(--purple); border-radius: 50%; position: fixed; transform: translate(-50%, -50%); transition: all 0.12s ease; opacity: 0.5; }
+body:hover .cursor-dot { opacity: 1; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.4rem 5rem;
+  background: rgba(250,250,249,0.88);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.nav-logo img { height: 32px; width: auto; }
+.nav-logo-text { font-family: var(--font-ui); font-size: 15px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.nav-logo-text span { color: var(--purple); }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a { font-size: 13px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink2); text-decoration: none; transition: color 0.2s; }
+.nav-links a:hover { color: var(--ink); }
+.nav-cta { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--white); background: var(--ink); padding: 0.55rem 1.4rem; border-radius: 100px; text-decoration: none; transition: all 0.2s; }
+.nav-cta:hover { background: var(--purple); }
+
+/* HERO */
+.hero {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 10rem 5rem 6rem;
+  position: relative; overflow: hidden;
+}
+.hero-grid-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 80% at 60% 50%, black 30%, transparent 80%);
+  opacity: 0.5;
+}
+.hero-blob {
+  position: absolute; right: -10%; top: 10%;
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(123,92,240,0.12) 0%, transparent 70%);
+  filter: blur(40px); pointer-events: none;
+}
+.hero-inner { position: relative; z-index: 1; max-width: 800px; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 400;
+  letter-spacing: 0.12em; color: var(--purple); text-transform: uppercase;
+  background: var(--purple-light); padding: 6px 14px; border-radius: 100px;
+  margin-bottom: 2rem;
+  animation: fadeUp 0.8s 0.1s ease both;
+}
+.hero-tag::before { content: ''; width: 6px; height: 6px; background: var(--purple); border-radius: 50%; }
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  font-weight: 400; line-height: 1.0;
+  color: var(--ink); margin-bottom: 1.5rem;
+  animation: fadeUp 0.8s 0.2s ease both;
+  letter-spacing: -0.02em;
+}
+.hero-title em { font-style: italic; color: var(--purple); }
+.hero-title .line2 { display: block; padding-left: 4rem; }
+.hero-sub {
+  font-size: 1.05rem; color: var(--ink2); line-height: 1.8;
+  max-width: 480px; margin-bottom: 3rem;
+  animation: fadeUp 0.8s 0.35s ease both;
+}
+.hero-actions {
+  display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+  animation: fadeUp 0.8s 0.5s ease both;
+}
+.btn-primary {
+  font-family: var(--font-ui); font-size: 14px; font-weight: 600;
+  color: var(--white); background: var(--purple);
+  padding: 0.85rem 2rem; border-radius: 100px; text-decoration: none;
+  transition: all 0.25s; box-shadow: 0 4px 20px rgba(123,92,240,0.3);
+}
+.btn-primary:hover { background: var(--purple-dark); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(123,92,240,0.4); }
+.btn-ghost {
+  font-family: var(--font-ui); font-size: 14px; font-weight: 500;
+  color: var(--ink2); text-decoration: none;
+  display: flex; align-items: center; gap: 6px; transition: color 0.2s;
+}
+.btn-ghost:hover { color: var(--ink); }
+.btn-ghost::after { content: '↓'; transition: transform 0.2s; }
+.btn-ghost:hover::after { transform: translateY(3px); }
+
+/* MARQUEE */
+.marquee-wrap {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 0; overflow: hidden;
+  background: var(--white);
+}
+.marquee-track {
+  display: flex; gap: 3rem;
+  animation: marquee 20s linear infinite;
+  width: max-content;
+}
+.marquee-item {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 400;
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink3);
+  white-space: nowrap; display: flex; align-items: center; gap: 1rem;
+}
+.marquee-item span { color: var(--purple); font-size: 16px; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* SERVICES */
+.services { padding: 8rem 5rem; background: var(--white); }
+.section-label {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 400;
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink3);
+  margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;
+}
+.section-label::before { content: ''; width: 20px; height: 1px; background: var(--ink3); }
+.section-title {
+  font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 400; color: var(--ink); line-height: 1.1;
+  margin-bottom: 4rem; letter-spacing: -0.02em;
+}
+.section-title em { font-style: italic; color: var(--purple); }
+.services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); }
+.service-card {
+  background: var(--white); padding: 2.5rem 2rem;
+  position: relative; overflow: hidden; transition: background 0.3s;
+}
+.service-card::after {
+  content: ''; position: absolute; bottom: 0; left: 0;
+  width: 0; height: 2px; background: var(--purple);
+  transition: width 0.4s ease;
+}
+.service-card:hover { background: var(--bg); }
+.service-card:hover::after { width: 100%; }
+.service-num {
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink3);
+  letter-spacing: 0.15em; margin-bottom: 1.5rem; display: block;
+}
+.service-icon { font-size: 1.8rem; margin-bottom: 1rem; display: block; }
+.service-name {
+  font-family: var(--font-ui); font-size: 16px; font-weight: 700;
+  color: var(--ink); margin-bottom: 0.6rem; letter-spacing: -0.01em;
+}
+.service-desc { font-size: 13px; color: var(--ink2); line-height: 1.7; }
+
+/* PORTFOLIO */
+.portfolio { padding: 8rem 5rem; background: var(--bg); }
+.portfolio-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3.5rem; flex-wrap: wrap; gap: 1rem; }
+.portfolio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.portfolio-item {
+  position: relative; overflow: hidden; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--white);
+  transition: transform 0.35s, box-shadow 0.35s;
+  text-decoration: none; color: inherit; display: block;
+}
+.portfolio-item:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.08); }
+.portfolio-item:first-child { grid-column: 1 / -1; }
+.portfolio-thumb {
+  width: 100%; aspect-ratio: 16/7;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.portfolio-item:first-child .portfolio-thumb { aspect-ratio: 16/6; }
+.thumb-1 { background: linear-gradient(135deg, #f5e8e3 0%, #e8c4b8 100%); }
+.thumb-2 { background: linear-gradient(135deg, #010510 0%, #0a1525 100%); }
+.thumb-3 { background: linear-gradient(135deg, #040d1a 0%, #061525 100%); }
+.thumb-4 { background: linear-gradient(135deg, #04020a 0%, #0a0416 100%); }
+.thumb-label {
+  font-family: var(--font-display); font-size: 1.4rem; font-style: italic;
+  opacity: 0.4; letter-spacing: 0.02em; text-align: center; padding: 1rem;
+}
+.thumb-1 .thumb-label { color: #c9947f; }
+.thumb-2 .thumb-label, .thumb-3 .thumb-label, .thumb-4 .thumb-label { color: rgba(255,255,255,0.6); }
+.portfolio-info { padding: 1.2rem 1.5rem 1.5rem; }
+.portfolio-name {
+  font-size: 15px; font-weight: 700; color: var(--ink);
+  letter-spacing: -0.01em; margin-bottom: 3px;
+}
+.portfolio-meta { display: flex; align-items: center; gap: 8px; }
+.portfolio-type { font-family: var(--font-mono); font-size: 11px; color: var(--ink3); letter-spacing: 0.08em; }
+.portfolio-tag {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+  padding: 2px 8px; border-radius: 100px; letter-spacing: 0.06em;
+}
+.tag-beauty { background: #fdf0ed; color: #c9947f; }
+.tag-game { background: var(--purple-light); color: var(--purple); }
+.portfolio-arrow {
+  position: absolute; top: 1.2rem; right: 1.5rem;
+  font-size: 1.2rem; color: var(--ink3);
+  opacity: 0; transform: translate(-4px, 4px);
+  transition: all 0.25s;
+}
+.portfolio-item:hover .portfolio-arrow { opacity: 1; transform: none; }
+
+/* ABOUT */
+.about { padding: 8rem 5rem; background: var(--ink); color: var(--white); display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+.about-left .section-label { color: rgba(255,255,255,0.3); }
+.about-left .section-label::before { background: rgba(255,255,255,0.3); }
+.about-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 0; }
+.about-title em { font-style: italic; color: var(--purple); }
+.about-right p { font-size: 1rem; color: rgba(255,255,255,0.55); line-height: 1.9; margin-bottom: 1.2rem; }
+.about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255,255,255,0.08); margin-top: 2.5rem; }
+.about-stat { padding: 1.5rem; background: var(--ink); }
+.about-stat-val { font-family: var(--font-display); font-size: 2.2rem; font-style: italic; color: var(--purple); display: block; line-height: 1; }
+.about-stat-lbl { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.15em; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-top: 4px; }
+
+/* FOOTER */
+footer {
+  padding: 2rem 5rem; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem; background: var(--white);
+}
+.footer-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+.footer-logo img { height: 24px; }
+.footer-logo-text { font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+.footer-logo-text span { color: var(--purple); }
+.footer-copy { font-family: var(--font-mono); font-size: 11px; color: var(--ink3); letter-spacing: 0.06em; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .hero { padding: 7rem 1.5rem 4rem; }
+  .hero-title .line2 { padding-left: 0; }
+  .services, .portfolio, .about { padding: 5rem 1.5rem; }
+  .services-grid { grid-template-columns: 1fr; }
+  .portfolio-grid { grid-template-columns: 1fr; }
+  .portfolio-item:first-child { grid-column: auto; }
+  .about { grid-template-columns: 1fr; gap: 3rem; }
+  footer { flex-direction: column; padding: 1.5rem; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor-dot" id="dot"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+  <a href="#" class="nav-logo">
+    <img src="logo.png" alt="Pixframe logo">
+    <span class="nav-logo-text">pix<span>frame</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#portfolio">Work</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <a href="#portfolio" class="nav-cta">See my work</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-blob"></div>
+  <div class="hero-inner">
+    <span class="hero-tag">Available for work</span>
+    <h1 class="hero-title">
+      Websites that
+      <em class="line2">actually work.</em>
+    </h1>
+    <p class="hero-sub">I'm Felix Freeman — I build clean, fast, and beautiful websites for businesses, game studios, and creators. Whatever you need online, I build it.</p>
+    <div class="hero-actions">
+      <a href="#portfolio" class="btn-primary">View my work</a>
+      <a href="#services" class="btn-ghost">What I do</a>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Business Websites <span>✦</span></div>
+    <div class="marquee-item">Game Landing Pages <span>✦</span></div>
+    <div class="marquee-item">Beauty & Wellness <span>✦</span></div>
+    <div class="marquee-item">Portfolio Sites <span>✦</span></div>
+    <div class="marquee-item">Promo Pages <span>✦</span></div>
+    <div class="marquee-item">Studio Sites <span>✦</span></div>
+    <div class="marquee-item">48hr Delivery <span>✦</span></div>
+    <div class="marquee-item">Business Websites <span>✦</span></div>
+    <div class="marquee-item">Game Landing Pages <span>✦</span></div>
+    <div class="marquee-item">Beauty & Wellness <span>✦</span></div>
+    <div class="marquee-item">Portfolio Sites <span>✦</span></div>
+    <div class="marquee-item">Promo Pages <span>✦</span></div>
+    <div class="marquee-item">Studio Sites <span>✦</span></div>
+    <div class="marquee-item">48hr Delivery <span>✦</span></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="section-label reveal">What I do</div>
+  <h2 class="section-title reveal">Every kind of site,<br><em>done right.</em></h2>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <span class="service-num">01 /</span>
+      <span class="service-icon">🏢</span>
+      <h3 class="service-name">Business Websites</h3>
+      <p class="service-desc">Clean, professional sites for salons, studios, shops, and local businesses. Built to convert visitors into clients.</p>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-num">02 /</span>
+      <span class="service-icon">🎮</span>
+      <h3 class="service-name">Game Landing Pages</h3>
+      <p class="service-desc">Cinematic promo sites for game studios and solo devs. Dark, epic, and built to hype your game before launch.</p>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-num">03 /</span>
+      <span class="service-icon">🌸</span>
+      <h3 class="service-name">Beauty & Wellness</h3>
+      <p class="service-desc">Elegant websites for salons, lash artists, spas, and beauty professionals. Booking-ready and gorgeous.</p>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-num">04 /</span>
+      <span class="service-icon">👤</span>
+      <h3 class="service-name">Portfolio Sites</h3>
+      <p class="service-desc">Personal sites for creatives, freelancers, and developers. Show your work and get hired.</p>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-num">05 /</span>
+      <span class="service-icon">🚀</span>
+      <h3 class="service-name">Landing Pages</h3>
+      <p class="service-desc">High-converting single-page sites for product launches, events, apps, or anything that needs a home online.</p>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-num">06 /</span>
+      <span class="service-icon">⚡</span>
+      <h3 class="service-name">48hr Delivery</h3>
+      <p class="service-desc">Every project delivered fast without cutting corners. You approve the design before anything goes live.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section class="portfolio" id="portfolio">
+  <div class="portfolio-header reveal">
+    <div>
+      <div class="section-label">Selected work</div>
+      <h2 class="section-title" style="margin-bottom:0;">Things I've <em>built.</em></h2>
+    </div>
+  </div>
+  <div class="portfolio-grid">
+
+    <a href="https://blushdigital.vercel.app" target="_blank" class="portfolio-item reveal">
+      <div class="portfolio-thumb thumb-1">
+        <span class="thumb-label">Blush Digital</span>
+      </div>
+      <div class="portfolio-info">
+        <p class="portfolio-name">Blush Digital</p>
+        <div class="portfolio-meta">
+          <span class="portfolio-type">Beauty agency website</span>
+          <span class="portfolio-tag tag-beauty">Beauty</span>
+        </div>
+      </div>
+      <span class="portfolio-arrow">↗</span>
+    </a>
+
+    <a href="https://project-void-placeholder.vercel.app" target="_blank" class="portfolio-item reveal">
+      <div class="portfolio-thumb thumb-2">
+        <span class="thumb-label">Solo Art Online</span>
+      </div>
+      <div class="portfolio-info">
+        <p class="portfolio-name">Solo Art Online</p>
+        <div class="portfolio-meta">
+          <span class="portfolio-type">Game landing page · HD Studio</span>
+          <span class="portfolio-tag tag-game">Game</span>
+        </div>
+      </div>
+      <span class="portfolio-arrow">↗</span>
+    </a>
+
+    <a href="#" class="portfolio-item reveal">
+      <div class="portfolio-thumb thumb-3">
+        <span class="thumb-label">Project Tower</span>
+      </div>
+      <div class="portfolio-info">
+        <p class="portfolio-name">Project Tower</p>
+        <div class="portfolio-meta">
+          <span class="portfolio-type">Game landing page · Tower defense</span>
+          <span class="portfolio-tag tag-game">Game</span>
+        </div>
+      </div>
+      <span class="portfolio-arrow">↗</span>
+    </a>
+
+    <a href="#" class="portfolio-item reveal">
+      <div class="portfolio-thumb thumb-4">
+        <span class="thumb-label">Cursebound</span>
+      </div>
+      <div class="portfolio-info">
+        <p class="portfolio-name">Cursebound</p>
+        <div class="portfolio-meta">
+          <span class="portfolio-type">Game landing page · JJK inspired</span>
+          <span class="portfolio-tag tag-game">Game</span>
+        </div>
+      </div>
+      <span class="portfolio-arrow">↗</span>
+    </a>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-left reveal">
+    <div class="section-label">About me</div>
+    <h2 class="about-title">Felix Freeman,<br><em>web designer.</em></h2>
+    <div class="about-stats">
+      <div class="about-stat"><span class="about-stat-val">5+</span><span class="about-stat-lbl">Projects built</span></div>
+      <div class="about-stat"><span class="about-stat-val">48h</span><span class="about-stat-lbl">Avg delivery</span></div>
+      <div class="about-stat"><span class="about-stat-val">2</span><span class="about-stat-lbl">Niches</span></div>
+      <div class="about-stat"><span class="about-stat-val">∞</span><span class="about-stat-lbl">Ideas</span></div>
+    </div>
+  </div>
+  <div class="about-right reveal">
+    <p>I'm a web designer who builds clean, fast, and visually memorable websites for anyone who needs a serious online presence — from beauty salons to game studios to indie creators.</p>
+    <p>I work fast, communicate clearly, and deliver sites that actually look the way you imagined — not a generic template with your name slapped on it.</p>
+    <p>Based in Chiang Mai. Working with clients worldwide.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">
+    <img src="logo.png" alt="Pixframe">
+    <span class="footer-logo-text">pix<span>frame</span></span>
+  </a>
+  <p class="footer-copy">© 2026 Pixframe · Felix Freeman</p>
+</footer>
+
+<script>
+// Custom cursor
+const dot = document.getElementById('dot');
+const ring = document.getElementById('ring');
+document.addEventListener('mousemove', (e) => {
+  dot.style.left = e.clientX + 'px';
+  dot.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 60);
+});
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.transform = 'translate(-50%,-50%) scale(1.5)'; ring.style.opacity = '0.8'; });
+  el.addEventListener('mouseleave', () => { ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.opacity = '0.5'; });
+});
+
+// Scroll reveal
+const els = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+els.forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
